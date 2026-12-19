@@ -1,8 +1,8 @@
 (() => {
   const COLUMNS = [
     { key: 'name', label: '姓名', width: 130 },
-    { key: 'birthday', label: '生日', width: 68 },
-    { key: 'source', label: '來源', width: 130 },
+    { key: 'patientNumber', label: '病歷號', width: 92 },
+    { key: 'birthday', label: '生日', width: 104 },
     { key: 'time', label: '預約時間', width: 108 },
     { key: 'arrival', label: '報到時間', width: 84 },
     { key: 'status', label: '出席狀況', width: 92 },
@@ -31,8 +31,8 @@
 
     return {
       name: appointment.customerName || '',
-      birthday: birthday ? `${birthday.month}/${birthday.day}` : '',
-      source: appointment.customerSource || '',
+      patientNumber: appointment.patientNumber || '',
+      birthday: birthday ? `${birthday.year}/${birthday.month}/${birthday.day}` : '',
       time: `${hourMinute(appointment.start)}-${hourMinute(appointment.end)}`,
       arrival: arrivedAt ? clock.format(arrivedAt) : '',
       status: appointment.statusText || '',

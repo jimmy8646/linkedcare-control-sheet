@@ -15,7 +15,7 @@
     .summary { margin-left: 8px; color: #666; font-size: 14px; }
     .message { padding: 24px 20px; color: #666; font-size: 14px; }
     .scroll { flex: 1; overflow: auto; padding: 0 20px 20px; }
-    table { width: 100%; min-width: 1140px; max-width: 1400px; border-collapse: separate; border-spacing: 0; table-layout: fixed; color: #222; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; min-width: 1100px; max-width: 1400px; border-collapse: separate; border-spacing: 0; table-layout: fixed; color: #222; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
     th, td { padding: 10px 12px; border-bottom: 1px solid #ececf0; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
     th { position: sticky; top: 0; background: #f6f5f9; color: #555; font-size: 13px; font-weight: 600; }
     td[data-key="name"] { font-weight: 600; }

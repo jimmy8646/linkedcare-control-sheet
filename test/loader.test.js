@@ -34,11 +34,12 @@ function setup({ cached, respond, userScripts = true, execute }) {
 
 const OLD = 'a'.repeat(40);
 const NEW = 'b'.repeat(40);
+const OTHER = 'c'.repeat(40);
 const github = (sha) => (url) => (url.includes('/info/refs?')
-  ? `001e# service=git-upload-pack\n00000167${sha} HEAD\0multi_ack\n004b${sha} refs/heads/main\n0000`
+  ? `001e# service=git-upload-pack\n00000167${OTHER} HEAD\0multi_ack\n0045${OTHER} refs/heads/main-old\n0040${sha} refs/heads/main\n0000`
   : `${sha}:${url.split('/').pop()}`);
 
-test('有新版就抓同一個 commit 的兩個檔案，依序執行並存起來', async () => {
+test('有新版就抓 main 同一個 commit 的兩個檔案，依序執行並存起來', async () => {
   const state = setup({ cached: { sha: OLD, sources: ['a', 'b'] }, respond: github(NEW) });
   await state.open();
   assert.deepEqual(state.requests.slice(1), [`${RAW}/${NEW}/sheet/rows.js`, `${RAW}/${NEW}/sheet/overlay.js`]);

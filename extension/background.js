@@ -15,7 +15,7 @@ async function fetchLatest(cached) {
   // raw 的分支網址有幾分鐘快取，而且兩個檔案可能拿到不同版本，所以先查 commit 再用它的固定網址抓
   // 不用 api.github.com 查：沒登入時同一個 IP 每小時只能查 60 次
   const refs = await fetchText(`https://github.com/${REPO}/info/refs?service=git-upload-pack`);
-  const [, sha] = refs.match(/([0-9a-f]{40}) HEAD/);
+  const [, sha] = refs.match(/([0-9a-f]{40}) refs\/heads\/main$/m);
   if (cached?.sha === sha) return cached;
   const sources = await Promise.all(
     FILES.map((file) => fetchText(`https://raw.githubusercontent.com/${REPO}/${sha}/${file}`)),

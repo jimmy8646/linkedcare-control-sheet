@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>控場表假資料頁</title>
+<body style="margin:0;font-family:sans-serif">
+<header style="height:60px;border-bottom:1px solid #ddd;padding:18px">假的預約中心</header>
+<main style="padding:24px 24px 24px 108px">原本的行事曆畫面</main>
+<script src="fixtures.js"></script>
+<script>
+  if (!location.hash) location.hash = '#/app/ui-ng-x';
+  const $http = { get: async (url, { params }) => ({ data: { content: params.start === '2026-12-20' ? [] : FIXTURES, last: true } }) };
+  window.angular = { element: () => ({ injector: () => ({ get: () => $http }) }) };
+</script>
+<script src="../sheet/rows.js"></script>
+<script src="../sheet/overlay.js"></script>

@@ -1,9 +1,8 @@
 const REPO = 'jimmy8646/linkedcare-control-sheet';
 const FILES = ['sheet/rows.js', 'sheet/overlay.js'];
 
-async function fetchText(url, headers = {}) {
+async function fetchText(url) {
   const response = await fetch(url, {
-    headers,
     cache: 'no-store',
     credentials: 'omit',
     signal: AbortSignal.timeout(5000),
@@ -14,9 +13,9 @@ async function fetchText(url, headers = {}) {
 
 async function fetchLatest(cached) {
   // raw 的分支網址有幾分鐘快取，而且兩個檔案可能拿到不同版本，所以先查 commit 再用它的固定網址抓
-  const sha = await fetchText(`https://api.github.com/repos/${REPO}/commits/HEAD`, {
-    Accept: 'application/vnd.github.sha',
-  });
+  // 不用 api.github.com 查：沒登入時同一個 IP 每小時只能查 60 次
+  const refs = await fetchText(`https://github.com/${REPO}/info/refs?service=git-upload-pack`);
+  const [, sha] = refs.match(/([0-9a-f]{40}) HEAD/);
   if (cached?.sha === sha) return cached;
   const sources = await Promise.all(
     FILES.map((file) => fetchText(`https://raw.githubusercontent.com/${REPO}/${sha}/${file}`)),

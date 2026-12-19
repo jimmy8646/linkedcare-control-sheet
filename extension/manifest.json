@@ -7,7 +7,7 @@
   "permissions": ["userScripts", "storage"],
   "host_permissions": [
     "https://yr-hk.linkedcare.cn/*",
-    "https://api.github.com/*",
+    "https://github.com/*",
     "https://raw.githubusercontent.com/*"
   ],
   "background": { "service_worker": "background.js" },

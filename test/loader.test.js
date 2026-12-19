@@ -32,20 +32,24 @@ function setup({ cached, respond, userScripts = true, execute }) {
   return state;
 }
 
-const github = (sha) => (url) => (url.includes('api.github.com') ? sha : `${sha}:${url.split('/').pop()}`);
+const OLD = 'a'.repeat(40);
+const NEW = 'b'.repeat(40);
+const github = (sha) => (url) => (url.includes('/info/refs?')
+  ? `001e# service=git-upload-pack\n00000167${sha} HEAD\0multi_ack\n004b${sha} refs/heads/main\n0000`
+  : `${sha}:${url.split('/').pop()}`);
 
 test('有新版就抓同一個 commit 的兩個檔案，依序執行並存起來', async () => {
-  const state = setup({ cached: { sha: 'old', sources: ['a', 'b'] }, respond: github('new') });
+  const state = setup({ cached: { sha: OLD, sources: ['a', 'b'] }, respond: github(NEW) });
   await state.open();
-  assert.deepEqual(state.requests.slice(1), [`${RAW}/new/sheet/rows.js`, `${RAW}/new/sheet/overlay.js`]);
-  assert.deepEqual(state.codes(), [['new:rows.js', 'new:overlay.js']]);
-  assert.equal(state.stored.sha, 'new');
+  assert.deepEqual(state.requests.slice(1), [`${RAW}/${NEW}/sheet/rows.js`, `${RAW}/${NEW}/sheet/overlay.js`]);
+  assert.deepEqual(state.codes(), [[`${NEW}:rows.js`, `${NEW}:overlay.js`]]);
+  assert.equal(state.stored.sha, NEW);
   assert.equal(state.executed[0].world, 'MAIN');
   assert.deepEqual(Array.from(state.executed[0].target.documentIds), ['doc']);
 });
 
 test('版本沒變就不重抓檔案', async () => {
-  const state = setup({ cached: { sha: 'same', sources: ['a', 'b'] }, respond: github('same') });
+  const state = setup({ cached: { sha: OLD, sources: ['a', 'b'] }, respond: github(OLD) });
   await state.open();
   assert.equal(state.requests.length, 1);
   assert.deepEqual(state.codes(), [['a', 'b']]);
@@ -53,19 +57,19 @@ test('版本沒變就不重抓檔案', async () => {
 
 test('GitHub 連不上，或新版缺檔案，就用上次的版本', async () => {
   const offline = () => { throw new Error('offline'); };
-  const missingFile = (url) => (url.endsWith('overlay.js') ? null : github('new')(url));
+  const missingFile = (url) => (url.endsWith('overlay.js') ? null : github(NEW)(url));
   for (const respond of [offline, missingFile]) {
-    const state = setup({ cached: { sha: 'old', sources: ['a', 'b'] }, respond });
+    const state = setup({ cached: { sha: OLD, sources: ['a', 'b'] }, respond });
     await state.open();
     assert.deepEqual(state.codes(), [['a', 'b']]);
-    assert.equal(state.stored.sha, 'old');
+    assert.equal(state.stored.sha, OLD);
   }
 });
 
 test('第一次就抓不到，或沒開「允許使用者指令碼」，圖示會出現驚嘆號', async () => {
   const offline = setup({ respond: () => { throw new Error('offline'); } });
   await offline.open();
-  const blocked = setup({ respond: github('new'), userScripts: false });
+  const blocked = setup({ respond: github(NEW), userScripts: false });
   await blocked.open();
   assert.deepEqual([offline.badges, offline.executed, blocked.badges, blocked.requests], [['!'], [], ['!'], []]);
 });
@@ -73,7 +77,7 @@ test('第一次就抓不到，或沒開「允許使用者指令碼」，圖示�
 test('前一個文件已經不在而失敗後，下一個文件執行成功，驚嘆號和標題會清掉', async () => {
   let attempts = 0;
   const execute = async () => { if (attempts++ === 0) throw new Error('document gone'); };
-  const state = setup({ cached: { sha: 'same', sources: ['a', 'b'] }, respond: github('same'), execute });
+  const state = setup({ cached: { sha: OLD, sources: ['a', 'b'] }, respond: github(OLD), execute });
   await state.open();
   assert.deepEqual(state.badges, ['!']);
   await state.open();

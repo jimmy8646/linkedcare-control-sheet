@@ -19,7 +19,7 @@ test('照預約時間排，取消的放最下面', () => {
 });
 
 test('時間和生日的寫法', () => {
-  assert.equal(find('測試乙').start, '09:05');
+  assert.equal(find('測試乙').time, '09:05-10:05');
   assert.equal(find('測試乙').arrival, '09:08');
   assert.equal(find('測試乙').birthday, '10/15');
   assert.equal(find('測試甲').birthday, '3/5');

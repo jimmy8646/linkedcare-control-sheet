@@ -7,6 +7,7 @@
     customer: { birthday: { year: 1990, month: 3, day: 5 } },
     customerSource: '舊客',
     start: { year: 2026, month: 12, day: 19, hour, minute },
+    end: { year: 2026, month: 12, day: 19, hour: hour + 1, minute },
     completionTimestamp: null,
     status: { codes: [{ codeValue: code }] },
     statusText: STATUS_TEXT[code],

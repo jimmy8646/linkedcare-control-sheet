@@ -3,7 +3,7 @@
     { key: 'name', label: '姓名', width: 130 },
     { key: 'birthday', label: '生日', width: 68 },
     { key: 'source', label: '來源', width: 130 },
-    { key: 'start', label: '預約時間', width: 84 },
+    { key: 'time', label: '預約時間', width: 108 },
     { key: 'arrival', label: '報到時間', width: 84 },
     { key: 'status', label: '出席狀況', width: 92 },
     { key: 'consultant', label: '諮詢師', width: 120 },
@@ -21,8 +21,9 @@
     hourCycle: 'h23',
   });
 
+  const hourMinute = ({ hour, minute }) => `${pad(hour)}:${pad(minute)}`;
+
   function toRow(appointment) {
-    const { start } = appointment;
     // 最外層的 birthday 時間戳記換算後有些會差一天，customer.birthday 的月、日才準
     const birthday = appointment.customer?.birthday;
     // 名字像「完成時間」，實際上是預約列表的「到院時間」
@@ -32,7 +33,7 @@
       name: appointment.customerName || '',
       birthday: birthday ? `${birthday.month}/${birthday.day}` : '',
       source: appointment.customerSource || '',
-      start: `${pad(start.hour)}:${pad(start.minute)}`,
+      time: `${hourMinute(appointment.start)}-${hourMinute(appointment.end)}`,
       arrival: arrivedAt ? clock.format(arrivedAt) : '',
       status: appointment.statusText || '',
       consultant: appointment.consultant || '',
@@ -48,7 +49,7 @@
     const cancelledLast = (row) => (row.state === 'cancelled' ? 1 : 0);
     return appointments
       .map(toRow)
-      .sort((a, b) => cancelledLast(a) - cancelledLast(b) || a.start.localeCompare(b.start));
+      .sort((a, b) => cancelledLast(a) - cancelledLast(b) || a.time.localeCompare(b.time));
   }
 
   function shiftDate(date, days) {

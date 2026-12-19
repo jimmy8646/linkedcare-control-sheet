@@ -54,6 +54,8 @@ async function run({ tab, documentId }) {
       world: 'MAIN',
       js: sources.map((code) => ({ code })),
     });
+    chrome.action.setBadgeText({ tabId: tab.id, text: '' });
+    chrome.action.setTitle({ tabId: tab.id, title: chrome.runtime.getManifest().name });
   } catch (error) {
     console.error('[控場表]', error);
     showProblem(tab.id, `控場表載入失敗：${error.message}`);

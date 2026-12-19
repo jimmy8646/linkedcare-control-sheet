@@ -7,18 +7,18 @@ const vm = require('node:vm');
 const SOURCE = fs.readFileSync(path.join(__dirname, '../extension/background.js'), 'utf8');
 const RAW = 'https://raw.githubusercontent.com/jimmy8646/linkedcare-control-sheet';
 
-function setup({ cached, respond, userScripts = true }) {
-  const state = { requests: [], executed: [], badges: [], stored: cached };
+function setup({ cached, respond, userScripts = true, execute }) {
+  const state = { requests: [], executed: [], badges: [], titles: [], stored: cached };
   let listener;
   const chrome = {
     storage: { local: {
       get: async () => ({ bundle: state.stored }),
       set: async ({ bundle }) => { state.stored = bundle; },
     } },
-    action: { setBadgeText: ({ text }) => state.badges.push(text), setTitle: () => {} },
-    runtime: { onMessage: { addListener: (callback) => { listener = callback; } } },
+    action: { setBadgeText: ({ text }) => state.badges.push(text), setTitle: ({ title }) => state.titles.push(title) },
+    runtime: { getManifest: () => ({ name: '預約中心控場表' }), onMessage: { addListener: (callback) => { listener = callback; } } },
   };
-  if (userScripts) chrome.userScripts = { execute: async (injection) => state.executed.push(injection) };
+  if (userScripts) chrome.userScripts = { execute: execute || (async (injection) => state.executed.push(injection)) };
   const fetch = async (url) => {
     state.requests.push(url);
     const body = respond(url);
@@ -68,4 +68,14 @@ test('第一次就抓不到，或沒開「允許使用者指令碼」，圖示�
   const blocked = setup({ respond: github('new'), userScripts: false });
   await blocked.open();
   assert.deepEqual([offline.badges, offline.executed, blocked.badges, blocked.requests], [['!'], [], ['!'], []]);
+});
+
+test('前一個文件已經不在而失敗後，下一個文件執行成功，驚嘆號和標題會清掉', async () => {
+  let attempts = 0;
+  const execute = async () => { if (attempts++ === 0) throw new Error('document gone'); };
+  const state = setup({ cached: { sha: 'same', sources: ['a', 'b'] }, respond: github('same'), execute });
+  await state.open();
+  assert.deepEqual(state.badges, ['!']);
+  await state.open();
+  assert.deepEqual([state.badges.at(-1), state.titles.at(-1)], ['', '預約中心控場表']);
 });

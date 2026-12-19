@@ -8,7 +8,7 @@
     { key: 'status', label: '出席狀況', width: 92 },
     { key: 'consultant', label: '諮詢師', width: 120 },
     { key: 'note', label: '療程 / 備註' },
-    { key: 'room', label: '床位', width: 80 },
+    { key: 'room', label: '床位', width: 112 },
     { key: 'beautician', label: '服務美容', width: 120 },
   ];
 
@@ -37,7 +37,8 @@
       status: appointment.statusText || '',
       consultant: appointment.consultant || '',
       note: appointment.note || '',
-      room: appointment.room || '',
+      // 診所把床位建成「醫生」來排，appointment.room 幾乎都是空的
+      room: appointment.target?.name || '',
       beautician: appointment.beautician || '',
       state: appointment.status?.codes?.[0]?.codeValue || '',
     };

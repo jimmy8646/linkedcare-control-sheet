@@ -12,13 +12,13 @@
     statusText: STATUS_TEXT[code],
     consultant: '測試諮詢師',
     note: '測試療程',
-    room: null,
+    target: null,
     beautician: null,
     ...extra,
   });
 
   globalThis.FIXTURES = [
-    appointment('測試甲', [14, 0], 'completed', { completionTimestamp: at(13, 45), room: '1B', beautician: '測試美容師' }),
+    appointment('測試甲', [14, 0], 'completed', { completionTimestamp: at(13, 45), target: { name: '冷凍Elite' }, beautician: '測試美容師' }),
     appointment('測試乙', [9, 5], 'completed', { completionTimestamp: at(9, 8), customer: { birthday: { month: 10, day: 15 } } }),
     appointment('測試丙', [16, 30], 'cancelled'),
     appointment('測試丁', [11, 0], 'cancelled'),

@@ -26,6 +26,10 @@ test('時間和生日的寫法', () => {
   assert.equal(find('測試戊').arrival, '00:03');
 });
 
+test('床位是預約中心表頭的名稱', () => {
+  assert.equal(find('測試甲').room, '冷凍Elite');
+});
+
 test('沒值的欄位留空', () => {
   const { source, consultant, note, arrival, room } = find('測試庚');
   assert.deepEqual([source, consultant, note, arrival, room], ['', '', '', '', '']);

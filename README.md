@@ -48,12 +48,9 @@ Chrome 套件，把領健悅康的預約中心用控場表的版面顯示：一�
 | 病歷號 | `patientNumber` | |
 | 生日 | `customer.birthday` | 不用最外層的 `birthday`，它換算後有些會差一天 |
 | 預約時間 | `start`、`end` | |
-| 報到時間 | `completionTimestamp` | 名字像完成時間，實際上是到院時間 |
-| 出席狀況 | `statusText` | |
-| 諮詢師 | `consultant` | |
+| 諮詢師 | `consultant` | 去掉「諮詢師-」和「諮詢」，只留名字 |
 | 療程 / 備註 | `note` | |
 | 床位 | `target.name` | 預約中心「醫生」檢視的表頭名稱，所以也會出現醫師姓名。`room` 幾乎都是空的 |
-| 服務美容 | `beautician` | |
 
 ## 開發
 

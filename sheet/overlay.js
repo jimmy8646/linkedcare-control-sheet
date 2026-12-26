@@ -26,12 +26,6 @@
     tr[data-state="completed"] td { color: #777; }
     tr[data-state="cancelled"] td { color: #aaa; }
     tr[data-state="cancelled"] td[data-key="name"] { text-decoration: line-through; }
-    .status { display: inline-block; padding: 0 8px; border-radius: 4px; background: #eee; color: #666; font-size: 13px; }
-    tr[data-state="scheduled"] .status { background: #fff1d6; color: #8a5800; }
-    tr[data-state="confirmed"] .status { background: #dcf5e6; color: #17693a; }
-    tr[data-state="arrived"] .status { background: #9c74cf; color: #fff; }
-    tr[data-state="completed"] .status { background: #e1f0fd; color: #1b6299; }
-    tr[data-state="missed"] .status { background: #fde4e4; color: #a32a2a; }
   `;
 
   const element = (tag, props = {}, children = []) => {
@@ -89,7 +83,7 @@
   function cell(row, key) {
     const node = element('td');
     node.dataset.key = key;
-    node.append(key === 'status' ? element('span', { className: 'status', textContent: row.status }) : row[key]);
+    node.append(row[key]);
     return node;
   }
 

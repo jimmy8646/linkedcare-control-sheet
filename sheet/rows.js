@@ -4,43 +4,28 @@
     { key: 'patientNumber', label: '病歷號', width: 92 },
     { key: 'birthday', label: '生日', width: 104 },
     { key: 'time', label: '預約時間', width: 108 },
-    { key: 'arrival', label: '報到時間', width: 84 },
-    { key: 'status', label: '出席狀況', width: 92 },
     { key: 'consultant', label: '諮詢師', width: 120 },
     { key: 'note', label: '療程 / 備註' },
     { key: 'room', label: '床位', width: 112 },
-    { key: 'beautician', label: '服務美容', width: 120 },
   ];
 
   const pad = (n) => String(n).padStart(2, '0');
-
-  const clock = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Taipei',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
 
   const hourMinute = ({ hour, minute }) => `${pad(hour)}:${pad(minute)}`;
 
   function toRow(appointment) {
     // 最外層的 birthday 時間戳記換算後有些會差一天，customer.birthday 的月、日才準
     const birthday = appointment.customer?.birthday;
-    // 名字像「完成時間」，實際上是預約列表的「到院時間」
-    const arrivedAt = appointment.completionTimestamp;
 
     return {
       name: appointment.customerName || '',
       patientNumber: appointment.patientNumber || '',
       birthday: birthday ? `${birthday.year}/${birthday.month}/${birthday.day}` : '',
       time: `${hourMinute(appointment.start)}-${hourMinute(appointment.end)}`,
-      arrival: arrivedAt ? clock.format(arrivedAt) : '',
-      status: appointment.statusText || '',
-      consultant: appointment.consultant || '',
+      consultant: (appointment.consultant || '').replace(/諮詢師?-?/g, '').trim(),
       note: appointment.note || '',
       // 診所把床位建成「醫生」來排，appointment.room 幾乎都是空的
       room: appointment.target?.name || '',
-      beautician: appointment.beautician || '',
       state: appointment.status?.codes?.[0]?.codeValue || '',
     };
   }

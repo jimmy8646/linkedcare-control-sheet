@@ -2,8 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 require('../sheet/rows.js');
+require('./fixtures.js');
 
-const { shiftDate } = globalThis.ControlSheet;
+const { shiftDate, toRows, toClipboardText } = globalThis.ControlSheet;
 
 class Node {
   constructor(tag) {
@@ -37,7 +38,7 @@ class Node {
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function mountOverlay() {
+async function mountOverlay(content = []) {
   const requested = [];
   const body = new Node('body');
   globalThis.document = { body, createElement: (tag) => new Node(tag) };
@@ -48,7 +49,7 @@ async function mountOverlay() {
           get: () => ({
             get: async (url, { params }) => {
               requested.push(params.start);
-              return { data: { content: [], last: true } };
+              return { data: { content, last: true } };
             },
           }),
         }),
@@ -71,6 +72,7 @@ async function mountOverlay() {
     previous: byText('‹'),
     next: byText('›'),
     reload: byText('重新整理'),
+    copy: byText('複製全部'),
     input: root.find((node) => node.tag === 'input'),
   };
   ui.toggle.click();
@@ -120,4 +122,56 @@ test('有效日期只發一次請求', async () => {
 
   assert.deepEqual(ui.requested, ['2027-11-05']);
   assert.equal(ui.input.value, '2027-11-05');
+});
+
+function stubClipboard(writeText) {
+  Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText } }, configurable: true });
+}
+
+test('複製全部會把畫面上的每一筆放進剪貼簿', async () => {
+  const copied = [];
+  stubClipboard(async (text) => { copied.push(text); });
+  const ui = await mountOverlay(FIXTURES);
+
+  assert.equal(ui.copy.disabled, false);
+  ui.copy.click();
+  await tick();
+
+  assert.deepEqual(copied, [toClipboardText(toRows(FIXTURES))]);
+  assert.equal(ui.copy.textContent, '已複製');
+});
+
+test('剪貼簿寫不進去時顯示複製失敗', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  stubClipboard(async () => { throw new Error('denied'); });
+  const ui = await mountOverlay(FIXTURES);
+
+  ui.copy.click();
+  await tick();
+
+  assert.equal(ui.copy.textContent, '複製失敗');
+});
+
+test('沒有預約或還在載入時不能複製', async () => {
+  const empty = await mountOverlay([]);
+  assert.equal(empty.copy.disabled, true);
+
+  const ui = await mountOverlay(FIXTURES);
+  ui.next.click();
+  assert.equal(ui.copy.disabled, true);
+  await tick();
+  assert.equal(ui.copy.disabled, false);
+});
+
+test('複製後換日，新的一天不顯示已複製', async () => {
+  stubClipboard(async () => {});
+  const ui = await mountOverlay(FIXTURES);
+
+  ui.copy.click();
+  await tick();
+  assert.equal(ui.copy.textContent, '已複製');
+
+  ui.next.click();
+  await tick();
+  assert.equal(ui.copy.textContent, '複製全部');
 });

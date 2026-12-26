@@ -1,5 +1,5 @@
 (() => {
-  const { COLUMNS, toRows, shiftDate, fetchAppointments } = globalThis.ControlSheet;
+  const { COLUMNS, toRows, toClipboardText, shiftDate, fetchAppointments } = globalThis.ControlSheet;
   const APPOINTMENT_HASH = '#/app/ui-ng-x';
 
   const STYLE = `
@@ -9,6 +9,8 @@
     button, input { height: 32px; padding: 0 12px; border: 1px solid #d9d9d9; border-radius: 4px; background: #fff; color: #333; font-size: 14px; }
     button { cursor: pointer; }
     button:hover { border-color: #9c74cf; color: #7a4fb5; }
+    button:disabled { border-color: #d9d9d9; color: #bbb; cursor: default; }
+    .copy { width: 88px; }
     .toggle { position: fixed; top: 14px; right: 400px; z-index: 2147483647; border-color: #9c74cf; color: #7a4fb5; font-weight: 600; }
     .panel { position: fixed; inset: 60px 0 0 84px; z-index: 2147483646; display: flex; flex-direction: column; background: #fff; }
     .bar { display: flex; align-items: center; gap: 8px; padding: 14px 20px; }
@@ -53,6 +55,7 @@
   const next = element('button', { textContent: '›', title: '後一天' });
   const todayButton = element('button', { textContent: '今日' });
   const reload = element('button', { textContent: '重新整理' });
+  const copy = element('button', { className: 'copy', textContent: '複製全部', disabled: true });
   const summary = element('span', { className: 'summary' });
   const message = element('div', { className: 'message', hidden: true });
   const body = element('tbody');
@@ -66,7 +69,7 @@
     element('table', {}, [columns, element('thead', {}, [header]), body]),
   ]);
   const panel = element('div', { className: 'panel', hidden: true }, [
-    element('div', { className: 'bar' }, [previous, dateInput, next, todayButton, reload, summary]),
+    element('div', { className: 'bar' }, [previous, dateInput, next, todayButton, reload, copy, summary]),
     message,
     scroll,
   ]);
@@ -75,6 +78,7 @@
 
   let latestRequest = 0;
   let currentDate = today();
+  let shownRows = [];
 
   function showMessage(text) {
     message.textContent = text;
@@ -89,7 +93,14 @@
     return node;
   }
 
+  function setRows(rows) {
+    shownRows = rows;
+    copy.disabled = !rows.length;
+    copy.textContent = '複製全部';
+  }
+
   function render(rows) {
+    setRows(rows);
     body.replaceChildren(...rows.map((row) => {
       const line = element('tr', {}, COLUMNS.map(({ key }) => cell(row, key)));
       line.dataset.state = row.state;
@@ -106,6 +117,7 @@
     currentDate = date;
     if (dateInput.value !== date) dateInput.value = date;
     summary.textContent = '';
+    setRows([]);
     showMessage('載入中…');
     try {
       const rows = toRows(await fetchAppointments(get, date));
@@ -114,6 +126,17 @@
       console.error('[控場表]', error);
       if (request === latestRequest) showMessage('讀不到預約資料，請確認還在登入狀態，再按「重新整理」。');
     }
+  }
+
+  async function copyAll() {
+    try {
+      await navigator.clipboard.writeText(toClipboardText(shownRows));
+      copy.textContent = '已複製';
+    } catch (error) {
+      console.error('[控場表]', error);
+      copy.textContent = '複製失敗';
+    }
+    setTimeout(() => { copy.textContent = '複製全部'; }, 2000);
   }
 
   function setOpen(open) {
@@ -127,6 +150,7 @@
   next.addEventListener('click', () => load(shiftDate(currentDate, 1)));
   todayButton.addEventListener('click', () => load(today()));
   reload.addEventListener('click', () => load(currentDate));
+  copy.addEventListener('click', copyAll);
   // 年份是逐位輸入，打到一半的值會觸發 change；不合法時不能載入，也不能改寫輸入框，否則會打斷輸入
   dateInput.addEventListener('change', () => {
     if (dateInput.value && dateInput.checkValidity()) load(dateInput.value);

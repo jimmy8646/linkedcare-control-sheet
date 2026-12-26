@@ -52,6 +52,13 @@
       .sort((a, b) => cancelledLast(a) - cancelledLast(b) || a.time.localeCompare(b.time));
   }
 
+  function toClipboardText(rows) {
+    const quote = (value) => (/[\t\n\r"]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+    // Google Sheet 會把 = 或 + 開頭的當公式、把 0 開頭的病歷號去掉 0，前面加 ' 才會照原樣當文字
+    const asText = (value) => (/^[=+]|^0\d+$/.test(value) ? `'${value}` : value);
+    return rows.map((row) => COLUMNS.map(({ key }) => quote(asText(row[key]))).join('\t')).join('\n');
+  }
+
   function shiftDate(date, days) {
     const shifted = new Date(`${date}T00:00:00Z`);
     shifted.setUTCDate(shifted.getUTCDate() + days);
@@ -69,5 +76,5 @@
     }
   }
 
-  globalThis.ControlSheet = { COLUMNS, toRows, shiftDate, fetchAppointments };
+  globalThis.ControlSheet = { COLUMNS, toRows, toClipboardText, shiftDate, fetchAppointments };
 })();

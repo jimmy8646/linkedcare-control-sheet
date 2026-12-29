@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "預約中心控場表",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "把領健悅康的預約中心用控場表的版面顯示，只讀取資料。每次開頁面自動抓 GitHub 上最新的版本。",
   "minimum_chrome_version": "138",
   "permissions": ["userScripts", "storage"],
   "host_permissions": [
     "https://yr-hk.linkedcare.cn/*",
+    "https://em-tw.agentcare.com/*",
     "https://github.com/*",
     "https://raw.githubusercontent.com/*"
   ],
@@ -14,7 +15,10 @@
   "action": {},
   "content_scripts": [
     {
-      "matches": ["https://yr-hk.linkedcare.cn/main.html*"],
+      "matches": [
+        "https://yr-hk.linkedcare.cn/main.html*",
+        "https://em-tw.agentcare.com/main.html*"
+      ],
       "js": ["request.js"],
       "run_at": "document_idle"
     }
